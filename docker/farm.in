@@ -1,0 +1,8 @@
+-c gpu.txt
+numpy==1.26.4
+scipy==1.15.3
+h5py==3.16.0
+pydantic==2.10.6
+requests>=2.32
+opencv-python-headless==4.11.0.86
+PyYAML>=6

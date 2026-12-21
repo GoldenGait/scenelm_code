@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use SceneLM or OVAL, please cite our paper accepted at ICLR 2027."
+title: "SceneLM and OVAL"
+type: software
+license: Apache-2.0
+url: "https://goldengait.github.io/scenelm/"
+authors:
+  - name: SceneLM contributors
+preferred-citation:
+  type: conference-paper
+  title: "A Scene Language Model for Open-Vocabulary Scene Mapping"
+  conference:
+    name: International Conference on Learning Representations (ICLR)
+  year: 2027
+  url: "https://arxiv.org/abs/2609.21400"
+  identifiers:
+    - type: other
+      value: "arXiv:2609.21400"
+      description: "arXiv preprint"
+  authors:
+    - family-names: Lilja
+      given-names: Adam
+    - family-names: Hübel
+      given-names: Fabio
+    - family-names: He
+      given-names: Siming
+    - family-names: Fu
+      given-names: Junsheng
+    - family-names: Tomlin
+      given-names: Claire
+    - family-names: Hammarstrand
+      given-names: Lars
+    - family-names: Malik
+      given-names: Jitendra
+    - family-names: Frey
+      given-names: Jonas
+    - family-names: Pavone
+      given-names: Marco

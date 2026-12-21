@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SceneLM · Object map</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d2025;color:#e4f4f1;font:15px system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100dvh}
+section{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at center,#18383e,#0c1d21)}
+canvas{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+header,footer{position:absolute;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+header{top:18px}header b{font-size:20px;color:#9ef2ca}footer{bottom:18px;color:#a6bfbc;font-size:13px}
+aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid #325256;background:#11292d}
+nav{padding:19px 18px 14px}
+h1{font-size:19px;margin:0 0 15px}
+input,button{font:inherit;color:inherit;border:1px solid #3f6166;background:transparent;padding:10px;border-radius:8px;pointer-events:auto}
+input{width:100%;background:#0c1f24}button{cursor:pointer}
+#list{overflow:auto;min-height:0}
+#list button{display:block;text-align:left;width:100%;border-width:1px 0 0;border-color:#274347;border-radius:0;padding:12px 18px}
+small{display:block;color:#abc7c4;margin-top:5px;overflow-wrap:anywhere}
+button:hover,button[aria-pressed=true]{background:#20444a;color:#a6f5d2}
+#details{position:absolute;bottom:57px;left:20px;max-width:80%;padding:12px 16px;border-radius:10px;background:#08171beb;overflow-wrap:anywhere}
+@media(max-width:740px){main{grid-template-columns:1fr;grid-template-rows:56% 44%}header,footer{left:12px;right:12px}header b{font-size:17px}nav{padding:12px}h1{margin-bottom:8px}}
+</style>
+<main>
+<section>
+<canvas id="map" aria-label="Object point map. Select an object from the searchable list for details."></canvas>
+<header><b>SceneLM</b><div><button id="cloud" aria-pressed="true">Point cloud</button> <button id="reset">Reset view</button></div></header>
+<div id="details" hidden></div>
+<footer><span>Drag to rotate · Scroll to zoom</span><span id="unit"></span></footer>
+</section>
+<aside><nav><h1 id="count"></h1><input id="filter" type="search" aria-label="Search objects" placeholder="Find a label or description"></nav>
+<div id="list"></div></aside>
+</main>
+<script type="application/json" id="data">__MAP_JSON__</script>
+<script>
+const $=id=>document.getElementById(id);
+const {objects,unit,cloud}=JSON.parse($('data').textContent);
+$('unit').textContent=unit==='m'?'Metres':'Relative scale';
+const canvas=$('map'),ctx=canvas.getContext('2d');
+let yaw,pitch,zoom,selected=null,points=[],visible=[],drag;
+const bounds=[0,1,2].map(axis=>objects.reduce(([a,b],o)=>[Math.min(a,o.xyz_world[axis]),Math.max(b,o.xyz_world[axis])],[Infinity,-Infinity]));
+const centre=bounds.map(([a,b])=>(a+b)/2),span=Math.max(0.01,...bounds.map(([a,b])=>b-a));
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);
+ if(!objects.length){ctx.fillStyle="#b7d6ce";ctx.textAlign="center";ctx.fillText("No objects mapped",w/2,h/2);return}
+ const s=zoom*Math.min(w,h)*.63/span,c=Math.cos(yaw),t=Math.sin(yaw),p=Math.sin(pitch),q=Math.cos(pitch);
+ if($('cloud').getAttribute('aria-pressed')==='true'){
+  ctx.globalAlpha=.53;
+  for(const [a,b,d,color] of cloud){
+   const x=(a-centre[0])*s,y=(b-centre[1])*s,z=(d-centre[2])*s;
+   ctx.fillStyle=color;ctx.fillRect(w/2+c*x+t*z,h/2+q*y+p*(t*x-c*z),3,3);
+  }
+  ctx.globalAlpha=1;
+ }
+ points=visible.map(o=>{
+  const [x,y,z]=o.xyz_world.map((v,j)=>(v-centre[j])*s);
+  return {o,x:w/2+c*x+t*z,y:h/2+q*y+p*(t*x-c*z),z:p*y+q*(c*z-t*x)};
+ }).sort((a,b)=>b.z-a.z);
+ if(!points.length){ctx.fillStyle='#b7d6ce';ctx.textAlign='center';ctx.fillText('No matches',w/2,h/2)}
+ for(const a of points){
+  const hit=a.o===selected;
+  ctx.beginPath();ctx.arc(a.x,a.y,hit?8:5,0,Math.PI*2);ctx.fillStyle=hit?'#ffbf80':'#91f4c8';ctx.fill();
+  ctx.lineWidth=1.5;ctx.strokeStyle='#10262b';ctx.stroke();
+  if(hit||points.length<=22){ctx.font='13px system-ui';ctx.strokeStyle='#0d2025';ctx.lineWidth=3;ctx.strokeText(a.o.label,a.x+11,a.y+4);ctx.fillStyle='#eefaf7';ctx.fillText(a.o.label,a.x+11,a.y+4)}
+ }
+}
+function select(o){
+ selected=o;
+ $('details').hidden=!o;
+ if(o){
+  $('details').textContent=o.label+' · '+o.xyz_world.map(v=>v.toFixed(2)).join(', ');
+  const text=document.createElement('small');text.textContent=o.description||'';$('details').append(text);
+ }
+ Array.from($('list').children).forEach((b,i)=>b.setAttribute('aria-pressed',visible[i]===o));
+ draw();
+}
+function filter(){
+ const terms=$('filter').value.toLowerCase().trim().split(/\s+/);
+ visible=objects.filter(o=>terms.every(t=>(o.label+' '+(o.description||'')).toLowerCase().includes(t)));
+ $('count').textContent=visible.length+' of '+objects.length+' objects';
+ $('list').replaceChildren(...visible.map(o=>{
+  const b=document.createElement('button');b.textContent=o.label;
+  const text=document.createElement('small');text.textContent=o.description||'';b.append(text);
+  b.onclick=()=>select(o);return b;
+ }));
+ select(visible.length===1?visible[0]:null);
+}
+function reset(){yaw=-.32;pitch=.26;zoom=1;select(null)}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+canvas.onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.009;pitch=drag[3]+(e.clientY-drag[1])*.009;draw()}};
+canvas.onpointerup=e=>{
+ if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){
+  const a=points.slice().reverse().find(a=>Math.hypot(e.offsetX-a.x,e.offsetY-a.y)<12);select(a?.o||null);
+ }drag=null;
+};
+canvas.onpointercancel=()=>drag=null;
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.min(10,Math.max(.1,zoom*Math.exp(-e.deltaY*.001)));draw()};
+$('cloud').hidden=!cloud.length;
+$('cloud').onclick=()=>{$('cloud').setAttribute('aria-pressed',$('cloud').getAttribute('aria-pressed')!=='true');draw()};
+$('reset').onclick=reset;$('filter').oninput=filter;window.onresize=draw;
+reset();filter();
+</script>
+</html>

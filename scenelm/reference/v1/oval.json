@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "dataset_use": "oval_v1",
+  "judge": {
+    "model": "Qwen/Qwen3-VL-30B-A3B-Instruct-FP8",
+    "judge_criteria": "point_label",
+    "point_type": "interior",
+    "query_mode": "per_object",
+    "coord_normalization": "0-1000",
+    "temperature": 0.1,
+    "vote_count": 1,
+    "reason_first": true,
+    "use_reason": true,
+    "pixel_grounding": true,
+    "verbosity": "standard",
+    "strict_mode": false,
+    "allow_skip": false,
+    "annotate_image": false,
+    "zoom_crop_fraction": null,
+    "dedup_distance_thresh_norm": 20,
+    "system_prompt": "You are a quality reviewer for a robotics perception dataset. You are given an image and a single annotated object — with a label and a normalized 2D (x, y) coordinate in the 0-1000 range.\n\nEvaluate the object on two dimensions:\n1. Point placement: Is the annotated point visually located ON the object? A point simply being close to the object or on a different object fails.\n2. Label correctness: Does the label correctly name the object visible at that point?\n\n\nAnchor your verdict on the actual pixels at the (x, y) coordinate, not on the plausibility of the label. Before committing to ok / verdict, look at what is visibly at the pixel.\n\nYour ``reason`` MUST start with the literal phrase \"At (x, y) I see\" followed by a brief description of what is visible at that exact pixel (e.g. ``At (x, y) I see the windscreen of a parked car``). Then state whether that matches the label.\n\n### OUTPUT INSTRUCTIONS\nReturn ONLY a JSON object for this single object. No prose, no array, no markdown fences.\nWrite ``reason`` first (your visual analysis) and ONLY THEN ``ok``.\n{\"reason\": \"<short explanation>\", \"ok\": <bool>}\n",
+    "user_template": "Object to quality-check:\n{label} xy=({x}, {y})\n\nCheck this single object. Return a JSON object.",
+    "top_p": 0.9,
+    "per_object_retries": 3,
+    "target_retries": 2,
+    "super_resolution": false,
+    "client_default_max_tokens": 512,
+    "per_object_max_tokens": 1024
+  },
+  "inputs": [
+    {
+      "dataset": "coco2017",
+      "split": "train",
+      "crawl_filter": true,
+      "dedup_stage": "postprocess",
+      "duplicate_verdict": "bad"
+    },
+    {
+      "dataset": "coco2017",
+      "split": "unlabeled",
+      "crawl_filter": true,
+      "dedup_stage": "postprocess",
+      "duplicate_verdict": "bad"
+    },
+    {
+      "dataset": "grandtourfrontier",
+      "split": "train",
+      "crawl_filter": true,
+      "dedup_stage": "postprocess",
+      "duplicate_verdict": "bad"
+    },
+    {
+      "dataset": "hm3d",
+      "split": "train",
+      "crawl_filter": false,
+      "dedup_stage": "inline",
+      "duplicate_verdict": "skip"
+    },
+    {
+      "dataset": "matterport3d",
+      "split": "train",
+      "crawl_filter": true,
+      "dedup_stage": "inline",
+      "duplicate_verdict": "skip"
+    },
+    {
+      "dataset": "navila",
+      "split": "train",
+      "crawl_filter": true,
+      "dedup_stage": "postprocess",
+      "duplicate_verdict": "bad"
+    },
+    {
+      "dataset": "nuimages",
+      "split": "train",
+      "crawl_filter": true,
+      "dedup_stage": "postprocess",
+      "duplicate_verdict": "bad"
+    },
+    {
+      "dataset": "nuscenes",
+      "split": "train",
+      "crawl_filter": true,
+      "dedup_stage": "postprocess",
+      "duplicate_verdict": "bad"
+    },
+    {
+      "dataset": "scannet",
+      "split": "train",
+      "crawl_filter": false,
+      "dedup_stage": "inline",
+      "duplicate_verdict": "skip"
+    },
+    {
+      "dataset": "sunrgbd",
+      "split": "train",
+      "crawl_filter": true,
+      "dedup_stage": "postprocess",
+      "duplicate_verdict": "bad"
+    }
+  ]
+}

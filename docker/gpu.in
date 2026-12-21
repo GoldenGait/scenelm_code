@@ -1,0 +1,7 @@
+-r core.txt
+torch==2.8.0
+torchvision==0.23.0
+tyro==1.0.0
+huggingface-hub==0.36.0
+setuptools==80.9.0
+fsspec==2025.9.0

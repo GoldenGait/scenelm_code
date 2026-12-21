@@ -1,0 +1,5 @@
+include .dockerignore .gitignore CITATION.cff
+include docker/Dockerfile docker/lock.sh docker/*.in docker/*.txt
+include docs/*.md evaluation/README.md evaluation/farm/README.md training/README.md
+include examples/coffee.png examples/*.py examples/*.sh
+include scripts/local/*.sh scripts/slurm/*.sh

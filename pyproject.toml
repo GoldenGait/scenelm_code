@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scenelm"
+version = "0.1.0"
+description = "SceneLM image inference, video and RGB-D mapping, and OVAL pseudo-label generation"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "Pillow>=10.1"]
+
+[project.optional-dependencies]
+inference = [
+    "torch==2.8.0", "torchvision==0.23.0", "transformers==4.57.6",
+    "huggingface-hub==0.36.0", "accelerate==1.11.0",
+]
+video = [
+    "scenelm[inference]", "addict==2.4.0", "imageio-ffmpeg==0.8.2", "numpy==1.26.4", "opencv-python==4.11.0.86", "xformers==0.0.32.post2",
+    "depth-anything-3 @ git+https://github.com/ByteDance-Seed/Depth-Anything-3.git@41736238f5bced4debf3f2a12375d2466874866d",
+]
+oval = [
+    "scenelm[inference]", "numpy==1.26.4", "opencv-python==4.11.0.86", "ultralytics==8.4.14",
+    "kornia==0.8.2", "sentencepiece==0.2.3", "protobuf==7.37.1",
+]
+farm = [
+    "torch==2.8.0", "numpy==1.26.4", "scipy==1.15.3", "h5py==3.16.0",
+    "pydantic==2.10.6", "requests>=2.32", "opencv-python-headless==4.11.0.86", "PyYAML>=6",
+]
+training = ["scenelm[inference]", "deepspeed==0.18.2"]
+test = ["pytest==8.4.2", "ruff==0.14.10"]
+
+[project.urls]
+Homepage = "https://goldengait.github.io/scenelm/"
+Paper = "https://arxiv.org/abs/2609.21400"
+Models = "https://huggingface.co/scenelm"
+
+[project.scripts]
+scenelm = "scenelm.__main__:main"
+oval = "oval.__main__:main"
+scenelm-train = "training.__main__:main"
+scenelm-farm = "evaluation.farm.__main__:main"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["scenelm", "oval", "training", "evaluation", "evaluation.farm"]
+
+[tool.setuptools.package-data]
+training = [
+    "configs/*.json",
+    "resources/labels.txt.gz",
+    "resources/swap_pool.jsonl.gz",
+    "resources/synonym_pool.jsonl.gz",
+    "resources/distractor_pool.jsonl.gz",
+    "resources/desc_bank.jsonl.gz",
+]
+"evaluation.farm" = ["*.json"]
+oval = ["matterport3d.txt", "prompts.json"]
+scenelm = ["viewer.html", "reference/v1/*.json", "reference/v1/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

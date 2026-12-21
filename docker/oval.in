@@ -1,0 +1,8 @@
+-c gpu.txt
+-c inference.txt
+opencv-python==4.11.0.86
+ultralytics==8.4.14
+pycocotools==2.0.10
+dam @ git+https://github.com/NVlabs/describe-anything.git@153ad3d33c29324e9197f565547c6bc8500da02d
+
+kornia==0.8.2

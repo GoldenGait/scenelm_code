@@ -1,0 +1,9 @@
+-c gpu.txt
+-c inference.txt
+peft==0.17.1
+deepspeed==0.18.2
+datasets==4.3.0
+binpacking==1.5.2
+torchcodec==0.7.0
+pycocotools==2.0.10
+pyarrow==21.0.0
